@@ -1,0 +1,12 @@
+# httpd.conf - Custom Configuration
+
+ServerName {{ server_ip }}
+Listen {{ http_port }}
+
+<VirtualHost *:{{ http_port }}>
+	DocumentRoot " {{ virtual_directory }}"
+	<Directory "{{ virtual_directory }}">
+		AllowOverride None
+		Require all granted
+	</Directory>
+</VirtualHost>

@@ -1,0 +1,51 @@
+---
+- name: Configure HTTPD with control structures
+  hosts: webservers
+  become: yes
+  vars:
+    debian_packages:
+      - apache2
+      - libapache2-mod-php
+      - php
+      - php-mysql
+    redhat_packages:
+      - httpd
+      - mod_ssl
+    http_port: 8080
+    virtual_directory: /var/www/html
+
+  tasks:
+    - name: Install apache2 packages on Debian
+      apt:
+        name: "{{ apache_package }}"
+        state: present
+      loop: "{{ debian_packages }}"
+      loop_control:
+        loop_var: apache_package
+      when: ansible_os_family == "Debian"
+
+    - name: Install apache2 packages on RedHat
+      yum:
+        name: "{{ apache_package }}"
+        state: present
+      with_items: "{{ redhat_packages }}"
+      loop_control:
+        loop_var: apache_package
+      when: ansible_os_family == "RedHat"
+
+    - name: Get server IP address
+      set_fact:
+        server_ip: "{{ansible_default_ipv4.address }}"
+
+    - name: Deploy httpd.conf from template
+      template:
+          src: templates/httpd_template.j2
+          dest: /etc/apache2/sites-available/000-default.conf
+      notify: Restart Apache 
+  
+  handlers:
+    - name: Restart Apache
+      service:
+        name: apache2
+        state: restarted
+
